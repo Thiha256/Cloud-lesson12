@@ -1,0 +1,647 @@
+/* =====================================================================
+   Travel List - black and gold theme
+   Colours: charcoal surfaces, gold accents, warm cream text
+
+   FILE LAYOUT
+   PART 1 - ADVANCED CSS   (new techniques, all grouped here)
+   PART 2 - BASIC CSS      (normal selectors, colours, spacing, flexbox, grid)
+   PART 3 - RESPONSIVE     (@media rules - MUST stay at the bottom, see note)
+   ===================================================================== */
+
+
+/* #####################################################################
+   PART 1 - ADVANCED CSS
+   ##################################################################### */
+
+/* --- 1a. Load Google Fonts ---------------------------------------
+   @import must be the very first rule in a CSS file.
+   DM Serif Display = fancy title font, Plus Jakarta Sans = body font */
+@import url("https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap");
+
+/* --- 1b. CSS variables (custom properties) -----------------------
+   :root = the whole page. We save colours/sizes ONCE here with a name
+   starting with --, then use them anywhere with var(--name).
+   To change the theme colour, change it here only. */
+:root {
+  color-scheme: dark;
+  --bg: #101010; /* near-black page background */
+  --surface: #1d1b18; /* warm charcoal card background */
+  --ink: #fcf5e7; /* warm cream text */
+  --muted: #cdbfa7; /* muted cream text */
+  --border: #89754c; /* bronze border */
+
+  --primary: #e6b95c; /* rich gold */
+  --primary-dark: #1c1508; /* dark text on gold */
+  --primary-soft: #3a2d16; /* deep gold for packed items and secondary buttons */
+  --accent: #ffd88a; /* light gold for numbers and progress */
+  --accent-soft: #493714; /* dark gold category background */
+  --danger: #ffaf9f; /* warm red for delete and clear */
+  --danger-soft: #49251f; /* dark red background */
+  --footer: #0b0b0b; /* black footer */
+  --gold-gradient: linear-gradient(115deg, #d8a647, #ffe1a0 52%, #e3b34f);
+
+  --radius: 1.4rem; /* big rounded corners (cards) */
+  --radius-sm: 0.8rem; /* small rounded corners (inputs) */
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.32); /* soft card shadow */
+  --max-width: 96rem; /* widest the content can be */
+}
+
+/* --- 1c. clamp() - font size that grows with the screen ----------
+   clamp(MIN, PREFERRED, MAX)
+   vw = % of screen width, so the text gets bigger on wider screens,
+   but never smaller than MIN or bigger than MAX. */
+h1 {
+  font-size: clamp(3.6rem, 2rem + 5vw, 6.4rem);
+}
+
+.tagline {
+  font-size: clamp(1.5rem, 1.3rem + 0.5vw, 1.8rem);
+}
+
+/* --- 1d. Black-to-gold header gradient --------------------------- */
+.logo {
+  background-image: linear-gradient(120deg, #080808, #221a0e 53%, #74531e);
+}
+
+/* --- 1e. Hide the real radio circle --------------------------------
+   The radio <input> is still there (so it still works and keeps state),
+   but it is invisible. The <label> around it is styled as a "chip"
+   instead, and clicking a label selects its radio. */
+.categories input[type="radio"] {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+/* --- 1f. :disabled - grey out the "−" button when quantity is 1 ---
+   :disabled matches a button that has the disabled attribute
+   (set in App.js with disabled={item.quantity === 1}). */
+.qty-btn:disabled {
+  color: var(--border);
+  cursor: not-allowed;
+}
+
+
+/* #####################################################################
+   PART 2 - BASIC CSS
+   ##################################################################### */
+
+/* --- Reset: remove browser default spacing ------------------------ */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box; /* width includes padding + border */
+}
+
+html {
+  font-size: 62.5%; /* 1rem = 10px, easy maths */
+}
+
+body {
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: 1.6rem; /* 16px */
+  line-height: 1.5;
+  color: var(--ink);
+  background-color: var(--bg);
+}
+
+/* --- Page layout -------------------------------------------------- */
+.app {
+  min-height: 100vh; /* at least the full screen height */
+  display: grid;
+  grid-template-rows: auto 1fr auto; /* header | content (fills space) | footer */
+}
+
+.container {
+  width: 100%;
+  max-width: var(--max-width);
+  margin: -6rem auto 0; /* negative top margin pulls cards up over the header */
+  padding: 0 2rem 4rem;
+  display: flex;
+  flex-direction: column; /* form card on top, list card below */
+  gap: 2.4rem;
+}
+
+/* --- Inputs & dropdowns ------------------------------------------- */
+button,
+select,
+input[type="text"] {
+  font-family: inherit; /* use the page font, not the browser default */
+  font-size: 1.6rem; /* 16px stops iPhones zooming in when tapping */
+  color: var(--ink);
+}
+
+select,
+input[type="text"] {
+  background-color: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 1.1rem 1.4rem;
+  min-height: 4.6rem; /* big enough to tap on a phone */
+}
+
+select {
+  cursor: pointer;
+}
+
+/* Gold border on focused fields */
+select:focus,
+input[type="text"]:focus {
+  outline: none;
+  border-color: var(--primary);
+}
+
+/* Remove default button look */
+button {
+  cursor: pointer;
+  border: none;
+  background: none;
+}
+
+/* --- Button component (.btn + variant) ---------------------------- */
+.btn {
+  min-height: 4.6rem;
+  padding: 1rem 2.2rem;
+  border-radius: 0; /* square corners */
+  font-weight: 700;
+}
+
+.btn-primary {
+  background-color: var(--primary);
+  background-image: var(--gold-gradient);
+  color: var(--primary-dark);
+}
+
+.btn-ghost {
+  background-color: var(--primary-soft);
+  color: var(--accent);
+}
+
+.btn-danger {
+  background-color: var(--danger-soft);
+  color: var(--danger);
+}
+
+/* --- Header (Logo component) -------------------------------------- */
+.logo {
+  text-align: center;
+  color: var(--ink);
+  padding: 4.8rem 2rem 10rem; /* extra bottom space for the cards to overlap */
+  background-color: var(--footer);
+}
+
+.logo-eyebrow {
+  display: inline-block;
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: 0.2em; /* spread the letters out */
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 0.8rem;
+}
+
+h1 {
+  font-family: "DM Serif Display", serif;
+  font-weight: 400;
+  line-height: 1.1;
+}
+
+.tagline {
+  margin-top: 0.8rem;
+  opacity: 0.85; /* slightly see-through */
+}
+
+/* --- Form card ---------------------------------------------------- */
+.add-form {
+  background-color: var(--surface);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 2.4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.6rem;
+}
+
+h3 {
+  font-size: 1.9rem;
+  font-weight: 700;
+}
+
+.form-row {
+  display: flex; /* dropdown, input, button in one row */
+  gap: 1.2rem;
+}
+
+.form-row select {
+  width: 8rem;
+}
+
+.form-row input[type="text"] {
+  flex: 1; /* text box takes all leftover space */
+  min-width: 0;
+}
+
+/* Category chips (the styled radio labels) */
+.categories {
+  display: flex;
+  flex-wrap: wrap; /* move to next line if not enough space */
+  gap: 0.8rem;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.7rem 1.4rem;
+  border: 1.5px solid var(--border);
+  border-radius: 0; /* square corners */
+  font-size: 1.4rem;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.chip-active {
+  background-color: var(--primary);
+  border-color: var(--primary);
+  color: var(--primary-dark);
+}
+
+/* --- List card (PackingList component) ---------------------------- */
+.list {
+  background-color: var(--surface);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 2.4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between; /* tabs on the left, search on the right */
+  align-items: center;
+  gap: 1.6rem;
+}
+
+/* Filter tabs */
+.tabs {
+  display: flex;
+  gap: 0.4rem;
+  background-color: var(--bg);
+  padding: 0.4rem;
+  border-radius: 0; /* square corners */
+}
+
+.tab {
+  padding: 0.8rem 1.4rem;
+  border-radius: 0; /* square corners */
+  font-size: 1.4rem;
+  font-weight: 600;
+  color: var(--muted);
+  white-space: nowrap; /* don't break the label into 2 lines */
+}
+
+.tab-active {
+  background-color: var(--surface);
+  color: var(--accent);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+
+.actions {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.actions .search {
+  width: 22rem;
+}
+
+/* Grid of items: as many 30rem-wide columns as fit */
+.list ul {
+  list-style: none; /* remove bullet points */
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(30rem, 1fr));
+  gap: 1.2rem;
+}
+
+/* --- One item (Item component) ------------------------------------ */
+.item {
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+  padding: 1.2rem 1.4rem;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  background-color: var(--surface);
+}
+
+.item.packed {
+  background-color: var(--primary-soft); /* deep gold when packed */
+  border-color: transparent;
+}
+
+.item.packed .item-name {
+  color: var(--muted);
+}
+
+.item input[type="checkbox"] {
+  flex-shrink: 0; /* never squash the checkbox */
+  width: 2.2rem;
+  height: 2.2rem;
+  accent-color: var(--primary); /* gold checkbox */
+  cursor: pointer;
+}
+
+.item-info {
+  flex: 1; /* name area takes the leftover space */
+  min-width: 0;
+  display: flex;
+  flex-direction: column; /* name on top, tag below */
+  gap: 0.4rem;
+}
+
+.item-name {
+  font-weight: 600;
+  word-break: break-word; /* long words wrap instead of overflowing */
+}
+
+/* Category tags */
+.tag {
+  align-self: flex-start;
+  font-size: 1.2rem;
+  font-weight: 600;
+  padding: 0.2rem 0.8rem;
+  border-radius: 10rem;
+  background-color: var(--bg);
+  color: var(--muted);
+}
+
+.tag-clothes {
+  background-color: #332a1c;
+  color: #eed0a1;
+}
+
+.tag-documents {
+  background-color: var(--accent-soft);
+  color: var(--accent);
+}
+
+.tag-toiletries {
+  background-color: #382722;
+  color: #f1c2ab;
+}
+
+.tag-gadgets {
+  background-color: #302e27;
+  color: #e4dac5;
+}
+
+/* Quantity stepper ( − 2 + ) */
+.qty {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  border: 1.5px solid var(--border);
+  border-radius: 0; /* square corners */
+  background-color: var(--surface);
+}
+
+.qty-btn {
+  width: 3.2rem;
+  height: 3.2rem;
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: var(--primary);
+  border-radius: 0; /* square corners */
+}
+
+.qty-value {
+  min-width: 2.4rem;
+  text-align: center;
+  font-weight: 700;
+}
+
+/* Delete button (small red text) */
+.delete-btn {
+  flex-shrink: 0;
+  padding: 0.6rem 0.8rem;
+  border-radius: 0; /* square corners */
+  color: var(--danger);
+  font-size: 1.3rem;
+  font-weight: 600;
+}
+
+/* Empty-list message */
+.empty {
+  text-align: center;
+  color: var(--muted);
+  padding: 3.2rem 1rem;
+  border: 2px dashed var(--border);
+  border-radius: var(--radius-sm);
+}
+
+/* Pack all / Unpack all / Clear list row */
+.bulk-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--border);
+}
+
+.bulk-actions .btn-danger {
+  margin-left: auto; /* pushes Clear list to the far right */
+}
+
+/* --- Footer (Stats component) ------------------------------------- */
+.stats {
+  background-color: var(--footer);
+  color: var(--ink);
+  padding: 4rem 2rem;
+  text-align: center;
+}
+
+.stats em {
+  opacity: 0.85;
+}
+
+.stats-inner {
+  max-width: 60rem;
+  margin: 0 auto; /* centre it */
+}
+
+.stats-message {
+  font-weight: 600;
+}
+
+/* Dark gold track of the progress bar */
+.progress {
+  height: 1rem;
+  margin: 1.6rem 0 2.4rem;
+  background-color: var(--primary-soft);
+  border-radius: 10rem;
+  overflow: hidden;
+}
+
+/* Gold filled part - its width is set in App.js with an inline style */
+.progress-bar {
+  height: 100%;
+  background-color: var(--accent);
+  background-image: var(--gold-gradient);
+  border-radius: 10rem;
+}
+
+.stat-cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr); /* 3 equal boxes */
+  gap: 1.2rem;
+}
+
+.stat-card {
+  display: flex;
+  flex-direction: column;
+  padding: 1.6rem 1rem;
+  border-radius: var(--radius-sm);
+  background-color: rgba(230, 185, 92, 0.08);
+}
+
+.stat-number {
+  font-family: "DM Serif Display", serif;
+  font-size: 3rem;
+  line-height: 1.1;
+  color: var(--accent);
+}
+
+.stat-label {
+  font-size: 1.3rem;
+  opacity: 0.7;
+}
+
+
+/* #####################################################################
+   PART 3 - RESPONSIVE (@media queries)
+
+   WHY THIS IS AT THE BOTTOM AND NOT IN PART 1:
+   CSS reads from top to bottom. When two rules have the same selector,
+   the one LOWER in the file wins. These rules change things like
+   ".form-row select" for small screens. If they were at the top, the
+   normal ".form-row select" rule in Part 2 would overwrite them and the
+   phone layout would break. So @media rules must always come last.
+
+   @media (max-width: 800px) = "only use these rules when the screen
+   is 800px wide or less".
+   ##################################################################### */
+
+/* --- Tablets (800px and below) ------------------------------------ */
+@media (max-width: 800px) {
+  .toolbar {
+    flex-direction: column; /* tabs on top, search below */
+    align-items: stretch; /* full width */
+  }
+
+  .tabs {
+    justify-content: space-between;
+  }
+
+  .tab {
+    flex: 1; /* 3 tabs share the width equally */
+  }
+
+  .actions .search {
+    flex: 1;
+    width: auto;
+  }
+}
+
+/* --- Phones (560px and below) ------------------------------------- */
+@media (max-width: 560px) {
+  .container {
+    padding: 0 1.2rem 3rem;
+    gap: 1.6rem;
+  }
+
+  .logo {
+    padding: 3.6rem 1.6rem 8.4rem;
+  }
+
+  .add-form,
+  .list {
+    padding: 1.8rem 1.6rem;
+  }
+
+  .form-row {
+    flex-wrap: wrap;
+  }
+
+  .form-row input[type="text"] {
+    flex: 1 1 100%; /* text box takes a full line */
+    order: -1; /* and moves to the FRONT (above dropdown + button) */
+  }
+
+  .form-row select {
+    flex: 1;
+  }
+
+  .form-row .btn {
+    flex: 2; /* Add button is twice as wide as the dropdown */
+  }
+
+  .tab {
+    padding: 0.8rem 0.6rem;
+    font-size: 1.3rem;
+  }
+
+  .actions {
+    flex-direction: column; /* search and sort stacked */
+  }
+
+  .actions .search,
+  .actions select {
+    width: 100%;
+  }
+
+  .list ul {
+    grid-template-columns: 1fr; /* one item per row */
+  }
+
+  .bulk-actions .btn {
+    flex: 1;
+  }
+
+  .bulk-actions .btn-danger {
+    flex-basis: 100%; /* Clear list on its own line */
+    margin-left: 0;
+  }
+
+  .stat-cards {
+    gap: 0.8rem;
+  }
+
+  .stat-number {
+    font-size: 2.4rem;
+  }
+}
+
+/* --- Very small phones (360px and below) -------------------------- */
+@media (max-width: 360px) {
+  .item {
+    flex-wrap: wrap; /* quantity + delete drop to a second line */
+  }
+
+  .item-info {
+    flex-basis: calc(100% - 3.4rem); /* full width minus the checkbox */
+  }
+
+  .qty {
+    margin-left: 3.4rem; /* line up under the item name */
+  }
+
+  .delete-btn {
+    margin-left: auto; /* push Delete to the right */
+  }
+}
